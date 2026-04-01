@@ -7,8 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import com.example.demo.repository.entity.User;
 
-// não deve importar classes de camadas superiores
-// import com.example.demo.controller.User;
+
 
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
@@ -48,6 +47,14 @@ public class UserRepository {
     public List<User> findAll() {
         return em.createQuery("FROM User u", User.class)
                 .getResultList();
+    }
+
+    public Optional<User> findById(int id) {
+        
+        return em.createQuery("FROM User u WHERE u.id = :id", User.class)
+                .setParameter("id", id)
+                .getResultStream()
+                .findFirst();
     }
 
     @Transactional

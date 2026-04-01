@@ -23,14 +23,14 @@ Host: {{host}}
 Content-Type: application/json
 
 {
-    "email": "batata",
+    "email": "vitor@gmail.com",
     "password": "1234RT56",
-    "handle": "papas",
+    "handle": "if",
     "name": "Kartofel",
     "roles": [
         "ROLE_USER"
     ],
-    "company": "potato inc"
+    "company": "sla"
 }
 
 
@@ -51,3 +51,114 @@ Content-Type: application/json
     ],
     "company": "potato inc"
 }
+
+### Teste de Criação
+POST http://localhost:8080/api/v1/tickets
+Content-Type: application/json
+
+{
+  "action": "MANUTENCAO",
+  "object": "NOTEBOOK",
+  "details": "Teclado parou de funcionar",
+  "creatorId": 1,
+  "observers": ["admin@teste.com"]
+}
+
+### Teste de Listagem
+GET http://localhost:8080/api/v1/tickets
+
+### Buscar ticket por id
+# @name = getTicket
+
+GET /api/v1/tickets/1 HTTP/1.1
+Host: {{host}}
+Accept: application/json
+
+### Colocar ticket em andamento (seta responsável)
+# @name = ticketEmAndamento
+
+PATCH /api/v1/tickets/1/status HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "status": "EM_ANDAMENTO",
+    "responsibleId": 1
+}
+
+### Fechar ticket
+# @name = ticketFechado
+
+PATCH /api/v1/tickets/1/status HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "status": "FECHADO"
+}
+
+### Cancelar ticket com motivo
+# @name = ticketCancelado
+
+PATCH /api/v1/tickets/1/status HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "status": "CANCELADO",
+    "reason": "Cliente desistiu da solicitação"
+}
+
+
+###  Criar ticket sem action
+POST /api/v1/tickets HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "object": "Teclado fraco",
+    "creatorId": 1
+}
+
+###  Criar ticket sem object
+POST /api/v1/tickets HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "action": "Arrumar",
+    "creatorId": 1
+}
+
+### Criar ticket sem creatorId
+POST /api/v1/tickets HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "action": "BUU",
+    "object": "testeeeee"
+}
+
+### Colocar em andamento sem responsibleId
+PATCH /api/v1/tickets/1/status HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "status": "EM_ANDAMENTO"
+}
+
+## Cancelar sem motivo
+PATCH /api/v1/tickets/1/status HTTP/1.1
+Host: {{host}}
+Content-Type: application/json
+
+{
+    "status": "CANCELADO"
+}
+
+### Buscar ticket inexistente
+GET /api/v1/tickets/999 HTTP/1.1
+Host: {{host}}
+Accept: application/json
