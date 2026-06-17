@@ -16,6 +16,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
 // Java Servlet
 @Component
 public class AuthFilter extends OncePerRequestFilter {
@@ -28,26 +29,36 @@ public class AuthFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(
-        @NonNull HttpServletRequest request, 
-        @NonNull HttpServletResponse response, 
-        @NonNull FilterChain filterChain)
+            @NonNull HttpServletRequest request,
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain)
             throws ServletException, IOException {
-        
+
+        String path = request.getRequestURI();
+
+        if (path.equals("/api/v1/auth/login") || (path.equals("/api/v1/users") && request.getMethod().equals("POST"))) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         var authString = request.getHeader("Authorization");
 
         if (authString != null && authString.startsWith("Bearer ")) {
-            var token = authString.substring(7); // akldlajksdkasjdl
+            var token = authString.substring(7);
 
-            var userHandle = authService.validateToken(token);
+            try {
+                var userHandle = authService.validateToken(token);
 
-            if (userHandle != null) {
-                
-                SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(userHandle, null, List.of()));
-
+                if (userHandle != null) {
+                    SecurityContextHolder.getContext().setAuthentication(
+                            new UsernamePasswordAuthenticationToken(userHandle, null, List.of()));
+                }
+            } catch (Exception e) {
+                SecurityContextHolder.clearContext();
             }
         }
 
         filterChain.doFilter(request, response);
     }
-    
+
 }
